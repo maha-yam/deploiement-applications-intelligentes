@@ -1,0 +1,299 @@
+===== ETAPE 2 : Flask (5000) et FastAPI (8000) =====
+$ python appel.py POST http://localhost:5000/predict
+200 OK
+{"fraude":true,"probabilite":0.8899}
+$ python appel.py POST http://localhost:5000/predict montant=abc
+500 INTERNAL SERVER ERROR
+<!doctype html>
+<html lang=en>
+<title>500 Internal Server Error</title>
+<h1>Internal Server Error</h1>
+<p>The server encountered an internal error and was unable to complete your request. Either the server is overloaded or there is an error in the application.</p>
+$ python appel.py POST http://localhost:8000/predict
+200 OK
+{"fraude":true,"probabilite":0.8899}
+$ python appel.py POST http://localhost:8000/predict montant=abc
+422 Unprocessable Content
+{"detail":[{"type":"float_parsing","loc":["body","montant"],"msg":"Input should be a valid number, unable to parse string as a number","input":"abc"}]}
+
+===== ETAPE 4 : codes HTTP =====
+$ curl.exe -sv http://localhost:8000/health
+{"statut":"ok","modele_charge":true}* Host localhost:8000 was resolved.
+* IPv6: ::1
+* IPv4: 127.0.0.1
+*   Trying [::1]:8000...
+* connect to ::1 port 8000 from :: port 51332 failed: Connection refused
+*   Trying 127.0.0.1:8000...
+* Established connection to localhost (127.0.0.1 port 8000) from 127.0.0.1 port 51333 
+* using HTTP/1.x
+> GET /health HTTP/1.1
+> Host: localhost:8000
+> User-Agent: curl/8.23.0
+> Accept: */*
+> 
+* Request completely sent off
+< HTTP/1.1 200 OK
+< date: Thu, 24 Dec 2026 12:35:21 GMT
+< server: uvicorn
+< content-length: 36
+< content-type: application/json
+< 
+{ [36 bytes data]
+* Connection #0 to host localhost:8000 left intact
+$ python appel.py GET http://localhost:8000/health
+200 OK
+{"statut":"ok","modele_charge":true}
+$ python appel.py GET http://localhost:8000/v1/model-info
+200 OK
+{"version_modele":"1.0.0","variables":["montant","anciennete","freq_24h","nuit"]}
+$ python appel.py POST http://localhost:8000/v1/predict
+200 OK
+{"fraude":true,"probabilite":0.8899,"version_modele":"1.0.0","id_requete":"174d4a32"}
+$ python appel.py POST http://localhost:8000/v1/predict montant=-5
+422 Unprocessable Content
+{"detail":[{"type":"greater_than","loc":["body","montant"],"msg":"Input should be greater than 0","input":-5,"ctx":{"gt":0.0}}]}
+$ python appel.py POST http://localhost:8000/v1/predict pays=MA
+422 Unprocessable Content
+{"detail":[{"type":"extra_forbidden","loc":["body","pays"],"msg":"Extra inputs are not permitted","input":"MA"}]}
+$ python appel.py GET http://localhost:8000/v1/predict
+405 Method Not Allowed
+{"detail":"Method Not Allowed"}
+$ python appel.py POST http://localhost:8000/predict
+404 Not Found
+{"detail":"Not Found"}
+/docs -> 200
+--- journal du serveur ---
+INFO:     Started server process [2836]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:51333 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51336 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51339 - "GET /v1/model-info HTTP/1.1" 200 OK
+2026-12-24 12:35:29,247 INFO prediction id=174d4a32 version=1.0.0 proba=0.8899 duree_ms=120.5
+INFO:     127.0.0.1:53593 - "POST /v1/predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53596 - "POST /v1/predict HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:56509 - "POST /v1/predict HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:56512 - "GET /v1/predict HTTP/1.1" 405 Method Not Allowed
+INFO:     127.0.0.1:56515 - "POST /predict HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:56517 - "GET /docs HTTP/1.1" 200 OK
+
+===== ETAPE 5 : tests =====
+$ python -m pytest -q
+.....    [100%]
+5 passed, 1 warning in 5.68s
+
+===== ETAPE 6 : modele charge une fois (8000) / recharge a chaque appel (8001) =====
+$ python tests/charge.py http://127.0.0.1:8000/v1/predict 5 1
+5 requetes, 1 clients : 9 req/s, mediane 85.9 ms, p95 258.1 ms
+$ python tests/charge.py http://127.0.0.1:8001/v1/predict 5 1
+5 requetes, 1 clients : 5 req/s, mediane 180.3 ms, p95 303.1 ms
+(les deux lignes ci-dessus : chauffe, non retenues)
+$ python tests/charge.py http://127.0.0.1:8000/v1/predict 200 1
+200 requetes, 1 clients : 15 req/s, mediane 63.4 ms, p95 97.3 ms
+$ python tests/charge.py http://127.0.0.1:8001/v1/predict 200 1
+200 requetes, 1 clients : 6 req/s, mediane 156.3 ms, p95 251.9 ms
+
+===== ETAPE 7 : 1 processus puis 2 processus, 20 clients =====
+$ python tests/charge.py http://127.0.0.1:8000/v1/predict 400 20
+400 requetes, 20 clients : 30 req/s, mediane 635.9 ms, p95 853.4 ms
+--- serveur relance avec --workers 2 ---
+$ python tests/charge.py http://127.0.0.1:8000/v1/predict 40 20
+40 requetes, 20 clients : 9 req/s, mediane 1924.4 ms, p95 4004.8 ms
+(chauffe, non retenue)
+$ python tests/charge.py http://127.0.0.1:8000/v1/predict 400 20
+400 requetes, 20 clients : 32 req/s, mediane 680.0 ms, p95 1472.8 ms
+--- demarrage du serveur a 2 processus ---
+INFO:     Started parent process [15256]
+INFO:     Started server process [23796]
+INFO:     Waiting for application startup.
+INFO:     Started server process [1472]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Application startup complete.
+
+===== ETAPE 8 : brouillon (HTTP 8001) et version securisee (HTTPS 8443) =====
+$ python appel.py GET https://127.0.0.1:8443/health
+200 OK
+{"statut":"ok","modele_charge":true}
+$ python appel.py POST https://127.0.0.1:8443/v1/predict --cle $CLE
+200 OK
+{"fraude":true,"probabilite":0.8899,"version_modele":"1.0.0","id_requete":"a1f89c5e"}
+$ python appel.py POST http://127.0.0.1:8001/v1/predict --cle admin
+200 OK
+{"fraude":true,"probabilite":0.8899}
+
+===== ETAPE 9 : espion =====
+$ python appel.py POST http://127.0.0.1:9001/v1/predict --cle admin
+200 OK
+{"fraude":true,"probabilite":0.8899}
+--- terminal de l'espion ---
+espion en ecoute sur 9001, relaie vers 8001
+--- client -> serveur : 293 octets ---
+POST /v1/predict HTTP/1.1
+Host: 127.0.0.1:9001
+User-Agent: python-requests/2.34.2
+Accept-Encoding: gzip, deflate, zstd
+Accept: */*
+Connection: keep-alive
+X-API-Key: admin
+Content-Length: 61
+Content-Type: application/json
+
+{"montant": 1800, "anciennete": 30, "freq_24h": 4, "nuit": 1}
+
+$ python appel.py POST https://127.0.0.1:9443/v1/predict --cle $CLE
+200 OK
+{"fraude":true,"probabilite":0.8899,"version_modele":"1.0.0","id_requete":"f0dfda3e"}
+--- terminal de l'espion ---
+espion en ecoute sur 9443, relaie vers 8443
+--- client -> serveur : 1513 octets ---
+16 03 01 05 e4 01 00 05 e0 03 03 4c 9c bc 82 5b 6c 99 e4 7d 2b c2 e3 14 ...
+--- client -> serveur : 80 octets ---
+14 03 03 00 01 01 17 03 03 00 45 15 4d fd f4 57 08 af f3 49 46 a4 a3 23 ...
+--- client -> serveur : 292 octets ---
+17 03 03 01 1f 38 b5 c6 23 a3 68 0b 5e 1d 6f 42 19 62 a6 8b 29 03 26 79 ...
+--- client -> serveur : 83 octets ---
+17 03 03 00 4e 3a 34 3d 86 ab 13 1f 5e 45 72 7d 2a c7 fb 99 df 6a ae 9c ...
+
+===== ETAPE 10 : dictionnaire =====
+$ python attaques/deviner_cle.py http://127.0.0.1:8001/v1/predict
+essai  1  cle=''              -> 401
+essai  2  cle='test'          -> 401
+essai  3  cle='1234'          -> 401
+essai  4  cle='123456'        -> 401
+essai  5  cle='azerty'        -> 401
+essai  6  cle='password'      -> 401
+essai  7  cle='secret'        -> 401
+essai  8  cle='api'           -> 401
+essai  9  cle='apikey'        -> 401
+essai 10  cle='cle'           -> 401
+essai 11  cle='admin'         -> 200
+CLE TROUVEE en 11 essais : 'admin'
+$ python attaques/deviner_cle.py https://127.0.0.1:8443/v1/predict
+essai  1  cle=''              -> 401
+essai  2  cle='test'          -> 401
+essai  3  cle='1234'          -> 401
+essai  4  cle='123456'        -> 401
+essai  5  cle='azerty'        -> 401
+essai  6  cle='password'      -> 401
+essai  7  cle='secret'        -> 401
+essai  8  cle='api'           -> 401
+essai  9  cle='apikey'        -> 401
+essai 10  cle='cle'           -> 401
+essai 11  cle='admin'         -> 401
+essai 12  cle='root'          -> 401
+essai 13  cle='changeme'      -> 401
+essai 14  cle='cle-tp-2026'   -> 401
+echec : aucune des 14 cles n'a fonctionne
+
+===== ETAPE 12 : entrees piegees =====
+$ python attaques/entrees_piegees.py http://127.0.0.1:8001/v1/predict admin
+montant negatif      -> 200  {"fraude":false,"probabilite":0.0011}
+nuit = 7             -> 200  {"fraude":true,"probabilite":0.8899}
+montant gigantesque  -> 500  Traceback (most recent call last):   File "C:\Users\Admi
+champ en plus        -> 200  {"fraude":true,"probabilite":0.8899}
+montant texte        -> 500  Traceback (most recent call last):   File "C:\Users\Admi
+champ manquant       -> 500  Traceback (most recent call last):   File "C:\Users\Admi
+$ python attaques/entrees_piegees.py https://127.0.0.1:8443/v1/predict $CLE
+montant negatif      -> 422  {"detail":[{"type":"greater_than","loc":["body","montant
+nuit = 7             -> 422  {"detail":[{"type":"less_than_equal","loc":["body","nuit
+montant gigantesque  -> 422  {"detail":[{"type":"less_than_equal","loc":["body","mont
+champ en plus        -> 422  {"detail":[{"type":"extra_forbidden","loc":["body","role
+montant texte        -> 422  {"detail":[{"type":"float_parsing","loc":["body","montan
+champ manquant       -> 422  {"detail":[{"type":"missing","loc":["body","nuit"],"msg"
+
+===== ETAPE 14 : provoquer une erreur =====
+$ python attaques/provoquer_erreur.py http://127.0.0.1:8001/v1/predict admin
+HTTP 500 - 5291 caracteres de reponse
+chemin et ligne du code : File "C:\Users\Administrateur\tp-mlops\tp10-api\api\brouillon.py", line 22, in predict
+instruction fautive     : p = float(modele.predict_proba(X)[0, 1])
+bibliotheques visibles  : anyio, fastapi, pandas, sklearn, starlette
+derniere ligne          : ValueError: could not convert string to float: 'abc'
+$ python attaques/provoquer_erreur.py https://127.0.0.1:8443/v1/predict $CLE
+HTTP 422 - 151 caracteres de reponse
+reponse                 : {"detail":[{"type":"float_parsing","loc":["body","montant"],"msg":"Input should be a valid number, unable to parse string as a number","input":"abc"}]
+--- apres correction debug=False ---
+$ python attaques/provoquer_erreur.py http://127.0.0.1:8001/v1/predict admin
+HTTP 500 - 21 caracteres de reponse
+reponse                 : Internal Server Error
+
+===== ETAPE 13 : inonder (100 requetes) =====
+$ python attaques/inonder.py http://127.0.0.1:8001/v1/predict admin 100
+100 requetes en 3.4 s
+  HTTP 200 : 100
+$ python attaques/inonder.py https://127.0.0.1:8443/v1/predict $CLE 100
+100 requetes en 2.2 s
+  HTTP 200 : 60
+  HTTP 429 : 40
+$ python appel.py POST https://127.0.0.1:8443/v1/predict --cle $CLE
+429 Too Many Requests
+{"detail":"trop de requetes, reessayez dans une minute"}
+
+===== ETAPE 16 : journaux =====
+--- brouillon : extrait ---
+2026-12-24 14:24:09,031 INFO cle=admin donnees={'montant': 1800, 'anciennete': 30, 'freq_24h': 4, 'nuit': 1}
+INFO:     127.0.0.1:63552 - "POST /v1/predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63566 - "POST /v1/predict HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:63595 - "POST /v1/predict HTTP/1.1" 500 Internal Server Error
+codes : {'200': 106, '401': 10, '500': 5}
+cle presente dans le journal : True ; donnees client presentes : True
+--- version securisee : extrait ---
+INFO:     127.0.0.1:63548 - "GET /health HTTP/1.1" 200 OK
+2026-12-24 14:24:08,461 INFO prediction id=a1f89c5e version=1.0.0 proba=0.8899 duree_ms=162.3
+INFO:     127.0.0.1:63578 - "POST /v1/predict HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:63600 - "POST /v1/predict HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:59023 - "POST /v1/predict HTTP/1.1" 429 Too Many Requests
+codes : {'200': 63, '401': 14, '422': 7, '429': 41}
+cle presente dans le journal : False ; donnees client presentes : False
+
+===== ETAPE 11 : secrets dans le code et l'image =====
+api/brouillon.py:13:CLE_API = "admin"                          # FAILLES 2 et 3 : cle faible, ecrite dans le code
+api/main_securisee.py:15:CLE_API = os.environ["API_KEY"]                       # secret lu dans l'environnement
+[0m - SecretsUsedInArgOrEnv: Do not use ARG or ENV instructions for sensitive data (ENV "API_KEY") (line 8)
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/lnw7245n1qtrabjl8blx7h6yz
+--- docker history mauvais
+<missing> About a minute ago ENV API_KEY=k3y-ex3mple-2026 0B buildkit.dockerfile.v0
+--- printenv mauvais
+k3y-ex3mple-2026
+--- docker history securisee : 0 ligne(s)
+--- printenv securisee
+code retour printenv : 1 (1 = variable absente)
+
+===== ETAPE 15 : conteneur sans privileges =====
+35858c3d01d3f4b4f061d4923bcc7e40d50b58fc9496112b6cea6a255364dee7
+135cd29320adb63bc18b3b555cdf884280cc631ac1a884b1ba72e746014b2a42
+200 OK
+{"fraude":true,"probabilite":0.8899,"version_modele":"1.0.0","id_requete":"3badc334"}
+--- mauvais
+root
+total 7956
+-rwxr-xr-x 1 root root 8145241 Nov  5 17:25 model.pkl
+-rw-r--r-- 1 root root       0 Dec 24 14:28 modele_pirate.pkl
+--- securisee
+app
+touch: cannot touch 'models/modele_pirate.pkl': Permission denied
+total 7956
+-rwxr-xr-x 1 root root 8145241 Nov  5 17:25 model.pkl
+
+===== ETAPE 17 : nettoyage =====
+mauvais
+securisee
+Untagged: fraude-api:mauvais
+
+===== ETAPE 7 (mesure refaite, 1 et 2 processus alternes) =====
+$ [1 processus] python tests/charge.py http://127.0.0.1:8000/v1/predict 150 20
+150 requetes, 20 clients : 8 req/s, mediane 2465.6 ms, p95 4487.0 ms
+$ [2 processus] python tests/charge.py http://127.0.0.1:8000/v1/predict 150 20
+150 requetes, 20 clients : 14 req/s, mediane 1136.9 ms, p95 3103.0 ms
+$ [1 processus] python tests/charge.py http://127.0.0.1:8000/v1/predict 150 20
+150 requetes, 20 clients : 12 req/s, mediane 1630.8 ms, p95 2093.1 ms
+$ [2 processus] python tests/charge.py http://127.0.0.1:8000/v1/predict 150 20
+
+
+===== ETAPE 7 (mesure retenue, CPU du poste a 10 % avant le test) =====
+$ [1 processus] python tests/charge.py http://127.0.0.1:8000/v1/predict 400 20
+400 requetes, 20 clients : 14 req/s, mediane 1325.0 ms, p95 2195.1 ms
+$ [2 processus] python tests/charge.py http://127.0.0.1:8000/v1/predict 400 20
+400 requetes, 20 clients : 20 req/s, mediane 247.3 ms, p95 2553.7 ms
