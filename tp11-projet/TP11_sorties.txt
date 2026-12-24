@@ -1,0 +1,152 @@
+===== ETAPE 2 : API avec CORS lu dans .env =====
+$ python appel.py GET http://localhost:8000/health
+200 OK
+{"statut":"ok","modele_charge":true}
+$ python appel.py POST http://localhost:8000/v1/predict --cle cle-app-mobile-tp11
+200 OK
+{"fraude":true,"probabilite":0.8899,"version_modele":"1.0.0","id_requete":"17de5080"}
+$ python verifier_cors.py
+http://localhost:8081    -> 200  autorisee
+http://localhost:8082    -> 200  autorisee
+http://localhost:9999    -> 400  REFUSEE
+
+===== ETAPE 3 : adresse du poste =====
+python appel.py GET http://10.22.28.163:8000/health
+200 OK
+{"statut":"ok","modele_charge":true}
+
+--- terminal 1 ---
+INFO:     Loading environment from '.env'
+2026-12-24 14:26:48,341 INFO origines web autorisees (CORS) : ['http://localhost:8081', 'http://localhost:8082']
+INFO:     Started server process [19720]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:64616 - "GET /health HTTP/1.1" 200 OK
+2026-12-24 14:26:54,649 INFO prediction id=17de5080 version=1.0.0 proba=0.8899 duree_ms=156.8
+INFO:     127.0.0.1:64619 - "POST /v1/predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64622 - "OPTIONS /v1/predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64624 - "OPTIONS /v1/predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64626 - "OPTIONS /v1/predict HTTP/1.1" 400 Bad Request
+INFO:     10.22.28.163:64628 - "GET /health HTTP/1.1" 200 OK
+
+--- API lancee sans --env-file .env (cle passee a la main, origines absentes) ---
+$ python verifier_cors.py
+http://localhost:8081    -> 400  REFUSEE
+http://localhost:8082    -> 400  REFUSEE
+http://localhost:9999    -> 400  REFUSEE
+2026-12-24 14:27:10,946 INFO origines web autorisees (CORS) : AUCUNE
+
+===== ETAPE 4 : Flask version 1 =====
+Benali : 200 Fraude probable : probabilite 0.8899
+montant -5 : 200 Transaction normale : probabilite 0.0011
+montant abc : 200 Tous les champs doivent etre des nombres.
+===== ETAPE 5 : Flask version 2 (bornes) =====
+Benali : 200 Fraude probable : probabilite 0.8899
+montant -5 : 200 Valeur hors bornes : montant
+montant abc : 200 Tous les champs doivent etre des nombres.
+
+===== ETAPE 9 : Django =====
+Flask v1 montant 1800 : Fraude probable : probabilite 0.8899
+Flask v1 montant -5 : Transaction normale : probabilite 0.0011
+Flask v2 montant 1800 : Fraude probable : probabilite 0.8899
+Flask v2 montant -5 : Valeur hors bornes : montant
+Flask v2 montant abc : Tous les champs doivent etre des nombres.
+Django 1800,30,4 nuit : Fraude probable : probabilite 0,8899 - modele 1.0.0, reference c98550d8
+Django -5 (navigateur) : La valeur doit être supérieure ou égale à 0,01.
+Django -5,30,4 nuit : Assurez-vous que cette valeur est supérieure ou égale à 0.01.
+Django 250,84,1 jour : Transaction normale : probabilite 0,0 - modele 1.0.0, reference 1936a6e5
+Django 12000,2,15 nuit : Fraude probable : probabilite 1,0 - modele 1.0.0, reference ed31cb38
+Administration : 3 verifications
+Django 1800,30,4 nuit : Service de prediction indisponible, reessayez plus tard.
+--- journal de l'API ---
+2026-12-24 14:30:39,714 INFO prediction id=c98550d8 version=1.0.0 proba=0.8899 duree_ms=144.9
+2026-12-24 14:30:43,527 INFO prediction id=1936a6e5 version=1.0.0 proba=0.0000 duree_ms=71.0
+2026-12-24 14:30:46,082 INFO prediction id=ed31cb38 version=1.0.0 proba=1.0000 duree_ms=106.3
+--- base Django (fraude_verification) ---
+(1800.0, 30, 4, 1, 0.8899, 1, 'c98550d8')
+(250.0, 84, 1, 0, 0.0, 0, '1936a6e5')
+(12000.0, 2, 15, 1, 1.0, 1, 'ed31cb38')
+
+===== ETAPE 15 : API en conteneur =====
+095981ee54bf6ffafc1803a4c65fec95966fea013289c202434238bf95e7318e
+fraude-tp11  Up 9 seconds  0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+200 OK
+{"fraude":true,"probabilite":0.8899,"version_modele":"1.0.0","id_requete":"5c5c5d77"}
+
+===== ETAPE 12 : couche service sans ecran =====
+$ node --no-warnings essai.mjs
+1. dossier Benali   -> fraude=true probabilite=0.8899 version=1.0.0 ref=74f91fa7
+      (471 ms)
+2. montant = -5     -> message affiche : "Donnees saisies invalides."
+      (24 ms)
+3. mauvaise cle     -> message affiche : "Application non autorisee."
+      (13 ms)
+4. API arretee      -> message affiche : "Pas de connexion au service."
+      (10 ms)
+5. API muette (3 s) -> message affiche : "Le service ne repond pas, reessayez."
+      (3026 ms)
+
+===== ETAPES 16 et 17 : trace et plan de tests =====
+[1] Mme Benali
+mobile_test1_benali (266 ms) : Fraude probable Probabilite : 0.8899 modele 1.0.0 - ref. d4990171
+[1 bis] Django
+Django 1800,30,4 nuit : Fraude probable : probabilite 0,8899 - modele 1.0.0, reference 9073b5eb
+[2] montant -5
+mobile_etat4_erreur (169 ms) : Donnees saisies invalides.
+[3] mauvaise cle
+mobile_test3_cle (225 ms) : Application non autorisee.
+[5] API muette
+1
+mobile_test5_muette (8152 ms) : Le service ne repond pas, reessayez.
+[7] Django -5
+Django -5,30,4 nuit : Assurez-vous que cette valeur est supérieure ou égale à 0.01.
+lignes POST dans le journal avant/apres : 9 / 9
+[8] hors ligne (simule dans le navigateur)
+mobile_test8_horsligne (245 ms) : Pas de connexion au service.
+--- docker logs fraude-tp11
+2026-12-24 14:31:27,837 INFO origines web autorisees (CORS) : ['http://localhost:8081', 'http://localhost:8082']
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     172.17.0.1:39738 - "GET /health HTTP/1.1" 200 OK
+2026-12-24 14:31:30,229 INFO prediction id=5c5c5d77 version=1.0.0 proba=0.8899 duree_ms=91.0
+INFO:     172.17.0.1:39742 - "POST /v1/predict HTTP/1.1" 200 OK
+2026-12-24 14:31:49,012 INFO prediction id=74f91fa7 version=1.0.0 proba=0.8899 duree_ms=231.6
+INFO:     172.17.0.1:37686 - "POST /v1/predict HTTP/1.1" 200 OK
+INFO:     172.17.0.1:37700 - "POST /v1/predict HTTP/1.1" 422 Unprocessable Entity
+INFO:     172.17.0.1:37686 - "POST /v1/predict HTTP/1.1" 401 Unauthorized
+2026-12-24 14:32:02,672 INFO prediction id=d20a8afa version=1.0.0 proba=0.8899 duree_ms=49.7
+INFO:     172.17.0.1:38340 - "POST /v1/predict HTTP/1.1" 200 OK
+INFO:     172.17.0.1:38402 - "OPTIONS /v1/predict HTTP/1.1" 200 OK
+2026-12-24 14:32:16,100 INFO prediction id=d4990171 version=1.0.0 proba=0.8899 duree_ms=36.7
+INFO:     172.17.0.1:38402 - "POST /v1/predict HTTP/1.1" 200 OK
+2026-12-24 14:32:18,658 INFO prediction id=9073b5eb version=1.0.0 proba=0.8899 duree_ms=81.7
+INFO:     172.17.0.1:38416 - "POST /v1/predict HTTP/1.1" 200 OK
+INFO:     172.17.0.1:54464 - "OPTIONS /v1/predict HTTP/1.1" 200 OK
+INFO:     172.17.0.1:54464 - "POST /v1/predict HTTP/1.1" 422 Unprocessable Entity
+INFO:     172.17.0.1:54490 - "OPTIONS /v1/predict HTTP/1.1" 200 OK
+INFO:     172.17.0.1:54490 - "POST /v1/predict HTTP/1.1" 401 Unauthorized
+INFO:     172.17.0.1:36548 - "OPTIONS /v1/predict HTTP/1.1" 200 OK
+[4] conteneur arrete
+fraude-tp11
+mobile_test4_arrete (227 ms) : Pas de connexion au service.
+Django 1800,30,4 nuit : Service de prediction indisponible, reessayez plus tard.
+fraude-tp11
+[6] conteneur sans CORS
+fraude-tp11
+ec1ccfc2f5a437d790852a93bcf84002fae85989043d6f8bab96cf70113929f2
+  console : Access to fetch at 'http://localhost:8000/v1/predict' from origin 'http://localhost:8081' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.
+mobile_test6_cors (380 ms) : Pas de connexion au service.
+2026-12-24 14:33:11,785 INFO origines web autorisees (CORS) : AUCUNE
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     172.17.0.1:38524 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:38528 - "OPTIONS /v1/predict HTTP/1.1" 400 Bad Request
+sans-cors
+e442f3d59fef5a61ee23b51e745f8b23dee7eba007d00a5885a3becae67b0342
+[retour a la normale]
+mobile_retour (507 ms) : Fraude probable Probabilite : 0.8899 modele 1.0.0 - ref. d296e74d
