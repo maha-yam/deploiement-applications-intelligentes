@@ -1,0 +1,313 @@
+﻿===== ETAPE 7 =====
+{"statut":"ok","version":"1.0","hote":"3c43a2268111"}
+{"fraude":true,"probabilite":0.8899,"version":"1.0","hote":"3c43a2268111"}
+HTTP 422
+===== ETAPE 8 =====
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     172.17.0.1:45452 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:45452 - "POST /predict HTTP/1.1" 200 OK
+INFO:     172.17.0.1:45452 - "POST /predict HTTP/1.1" 422 Unprocessable Entity
+INFO:     172.17.0.1:45468 - "POST /predict HTTP/1.1" 200 OK
+INFO:     172.17.0.1:54632 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:54632 - "POST /predict HTTP/1.1" 200 OK
+INFO:     172.17.0.1:54632 - "POST /predict HTTP/1.1" 422 Unprocessable Entity
+1.9.1
+/app:
+api
+models
+requirements.txt
+
+/app/models:
+model.pkl
+CONTAINER ID   NAME      CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+3c43a2268111   fraude    0.36%     152.1MiB / 3.715GiB   4.00%     5.39kB / 4.02kB   144MB / 1.54MB   16
+fraude
+CONTAINER ID   IMAGE            COMMAND                  CREATED         STATUS                              PORTS     NAMES
+3c43a2268111   fraude-api:1.0   "uvicorn api.main:ap…"   4 minutes ago   Exited (0) Less than a second ago             fraude
+fraude
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+===== ETAPE 9 : bon ordre apres modification =====
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 415B 0.0s done
+#1 DONE 0.0s
+#2 [internal] load metadata for docker.io/library/python:3.12-slim
+#2 DONE 0.2s
+#3 [internal] load .dockerignore
+#3 transferring context: 69B 0.0s done
+#3 DONE 0.0s
+#4 [internal] load build context
+#4 transferring context: 888B 0.0s done
+#4 DONE 0.0s
+#5 [1/6] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#5 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.1s done
+#5 DONE 0.1s
+#6 [2/6] WORKDIR /app
+#6 CACHED
+#7 [3/6] COPY requirements.txt .
+#7 CACHED
+#8 [4/6] RUN pip install --no-cache-dir -r requirements.txt
+#8 CACHED
+#9 [5/6] COPY api/ ./api/
+#9 DONE 0.1s
+#10 [6/6] COPY models/ ./models/
+#10 DONE 0.1s
+#11 exporting layers 0.6s done
+#11 exporting manifest sha256:7a88289a99187af8b53647dbd89e22a0d99bf874afff39e56a11c41df26cee26 0.0s done
+#11 exporting config sha256:aed1958ebe64aa5cf1d9f88be8d80f52b52f2208ce70874d4fcb5e5304104d91 0.0s done
+#11 exporting attestation manifest sha256:504a98b091d8bc9ba530d0a709fb2e08a03b83e94ed7f0fc6a9619908ecdc7b1 0.0s done
+#11 exporting manifest list sha256:f08fbfc70ed2f1ef0d9629361b7767931ebac448e92f9bf225e09c968c0b0d76 0.0s done
+#11 naming to docker.io/library/fraude-api:1.1 done
+#11 unpacking to docker.io/library/fraude-api:1.1 0.2s done
+#11 DONE 0.9s
+Duree (bon ordre, deja en cache) : 1,1 s
+===== ETAPE 9 : mauvais ordre =====
+Mauvais ordre, premiere construction : 68,2 s
+#1 DONE 0.0s
+#2 DONE 0.0s
+#3 DONE 0.0s
+#4 DONE 0.0s
+#5 [1/4] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#5 DONE 0.0s
+#4 DONE 0.0s
+#6 [2/4] WORKDIR /app
+#6 CACHED
+#7 [3/4] COPY . .
+#7 DONE 0.5s
+#8 [4/4] RUN pip install --no-cache-dir -r requirements.txt
+#8 DONE 38.2s
+#9 DONE 23.3s
+Mauvais ordre, apres modification du code : 63,2 s
+===== ETAPE 10 =====
+IMAGE            ID             DISK USAGE   CONTENT SIZE   EXTRA
+fraude-api:1.0   61b3bb3ba893        691MB          157MB        
+Taille du .tar : 150 Mo
+Untagged: fraude-api:1.0
+Deleted: sha256:61b3bb3ba893eb503cdb669dc948565152f288b111af82d8c9b42755e694565c
+Loaded image: fraude-api:1.0
+IMAGE            ID             DISK USAGE   CONTENT SIZE   EXTRA
+fraude-api:1.0   61b3bb3ba893        691MB          157MB        
+===== ETAPE 11 =====
+Creating cluster "tp-mlops" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+Set kubectl context to "kind-tp-mlops"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-tp-mlops
+
+Not sure what to do next? 😅  Check out https://kind.sigs.k8s.io/docs/user/quick-start/
+NAME                     STATUS   ROLES           AGE   VERSION
+tp-mlops-control-plane   Ready    control-plane   22s   v1.37.0
+Image: "fraude-api:1.0" with ID "sha256:61b3bb3ba893eb503cdb669dc948565152f288b111af82d8c9b42755e694565c" not yet present on node "tp-mlops-control-plane", loading...
+===== ETAPE 13 =====
+deployment.apps/fraude-api created
+service/fraude-api created
+Waiting for deployment "fraude-api" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "fraude-api" rollout to finish: 1 of 2 updated replicas are available...
+deployment "fraude-api" successfully rolled out
+NAME                         READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/fraude-api   2/2     2            2           23s
+
+NAME                 TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE
+service/fraude-api   ClusterIP   10.96.33.176   <none>        80/TCP    22s
+service/kubernetes   ClusterIP   10.96.0.1      <none>        443/TCP   2m1s
+
+NAME                              READY   STATUS    RESTARTS   AGE
+pod/fraude-api-7b597b698c-gkdz2   1/1     Running   0          22s
+pod/fraude-api-7b597b698c-wrd77   1/1     Running   0          22s
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                From               Message
+  ----     ------     ----               ----               -------
+  Normal   Scheduled  23s                default-scheduler  Successfully assigned default/fraude-api-7b597b698c-gkdz2 to tp-mlops-control-plane
+  Normal   Pulled     22s                kubelet            spec.containers{api}: Container image "fraude-api:1.0" already present on machine and can be accessed by the pod
+  Normal   Created    22s                kubelet            spec.containers{api}: Container created
+  Normal   Started    22s                kubelet            spec.containers{api}: Container started
+  Warning  Unhealthy  11s (x3 over 22s)  kubelet            spec.containers{api}: Readiness probe failed: Get "http://10.244.0.5:8000/health": dial tcp 10.244.0.5:8000: connect: connection refused
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     10.244.0.1:41800 - "GET /health HTTP/1.1" 200 OK
+===== ETAPE 14 =====
+{"statut":"ok","version":"1.0","hote":"fraude-api-7b597b698c-gkdz2"}
+{"fraude":true,"probabilite":0.8899,"version":"1.0","hote":"fraude-api-7b597b698c-gkdz2"}
+===== ETAPE 15 =====
+All commands and output from this session will be recorded in container logs, including credentials and sensitive information passed through the command prompt.
+If you don't see a command prompt, try pressing enter.
+17:53:42 {'v1.0': 10} pods: 2 erreurs: 0
+17:53:44 {'v1.0': 14} pods: 2 erreurs: 0
+17:53:46 {'v1.0': 11} pods: 2 erreurs: 0
+17:53:48 {'v1.0': 15} pods: 2 erreurs: 0
+17:53:50 {'v1.0': 18} pods: 2 erreurs: 0
+reponses par pod : {'fraude-api-7b597b698c-wrd77': 28, 'fraude-api-7b597b698c-gkdz2': 40}
+pod "client" deleted from default namespace
+===== ETAPE 16 =====
+deployment.apps/fraude-api scaled
+NAME                          READY   STATUS    RESTARTS   AGE
+fraude-api-7b597b698c-gkdz2   1/1     Running   0          59s
+fraude-api-7b597b698c-l2szb   0/1     Running   0          2s
+fraude-api-7b597b698c-q225w   0/1     Running   0          2s
+fraude-api-7b597b698c-wrd77   1/1     Running   0          59s
+--- quelques secondes plus tard ---
+NAME                          READY   STATUS    RESTARTS   AGE
+fraude-api-7b597b698c-gkdz2   1/1     Running   0          78s
+fraude-api-7b597b698c-l2szb   1/1     Running   0          21s
+fraude-api-7b597b698c-q225w   1/1     Running   0          21s
+fraude-api-7b597b698c-wrd77   1/1     Running   0          78s
+17:54:26 {'v1.0': 9} pods: 4 erreurs: 0
+17:54:28 {'v1.0': 10} pods: 4 erreurs: 0
+17:54:30 {'v1.0': 10} pods: 4 erreurs: 0
+reponses par pod : {'fraude-api-7b597b698c-gkdz2': 8, 'fraude-api-7b597b698c-q225w': 7, 'fraude-api-7b597b698c-wrd77': 8, 'fraude-api-7b597b698c-l2szb': 6}
+pod "client" deleted from default namespace
+===== ETAPE 17 =====
+--- AVANT suppression ---
+NAME                          READY   STATUS    RESTARTS   AGE
+fraude-api-7b597b698c-gkdz2   1/1     Running   0          89s
+fraude-api-7b597b698c-l2szb   1/1     Running   0          32s
+fraude-api-7b597b698c-q225w   1/1     Running   0          32s
+fraude-api-7b597b698c-wrd77   1/1     Running   0          89s
+pod "fraude-api-7b597b698c-gkdz2" deleted from default namespace
+--- JUSTE APRES ---
+NAME                          READY   STATUS        RESTARTS   AGE
+fraude-api-7b597b698c-btvlv   0/1     Running       0          3s
+fraude-api-7b597b698c-gkdz2   1/1     Terminating   0          92s
+fraude-api-7b597b698c-l2szb   1/1     Running       0          35s
+fraude-api-7b597b698c-q225w   1/1     Running       0          35s
+fraude-api-7b597b698c-wrd77   1/1     Running       0          92s
+--- QUELQUES SECONDES PLUS TARD ---
+NAME                          READY   STATUS    RESTARTS   AGE
+fraude-api-7b597b698c-btvlv   0/1     Running   0          16s
+fraude-api-7b597b698c-l2szb   1/1     Running   0          48s
+fraude-api-7b597b698c-q225w   1/1     Running   0          48s
+fraude-api-7b597b698c-wrd77   1/1     Running   0          105s
+deployment.apps/fraude-api scaled
+===== ETAPE 18 (terminal 2) =====
+deployment.apps/fraude-api image updated
+Waiting for deployment spec update to be observed...
+Waiting for deployment "fraude-api" rollout to finish: 0 out of 2 new replicas have been updated...
+Waiting for deployment "fraude-api" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "fraude-api" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "fraude-api" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "fraude-api" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "fraude-api" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "fraude-api" rollout to finish: 1 old replicas are pending termination...
+deployment "fraude-api" successfully rolled out
+deployment.apps/fraude-api 
+REVISION  CHANGE-CAUSE
+1         <none>
+2         <none>
+
+===== ETAPE 18 (client) =====
+17:59:16 {'v1.0': 8} pods: 2 erreurs: 0
+17:59:18 {'v1.0': 12} pods: 2 erreurs: 0
+17:59:20 {'v1.0': 17} pods: 2 erreurs: 0
+17:59:22 {'v1.0': 14} pods: 2 erreurs: 0
+17:59:24 {'v1.0': 11} pods: 2 erreurs: 0
+17:59:27 {'v1.0': 15} pods: 2 erreurs: 0
+17:59:29 {'v1.0': 14} pods: 2 erreurs: 0
+17:59:31 {'v1.0': 11} pods: 2 erreurs: 0
+17:59:33 {'v1.0': 16} pods: 2 erreurs: 0
+17:59:35 {'v1.0': 11} pods: 2 erreurs: 0
+17:59:39 {'v1.0': 10} pods: 2 erreurs: 1
+17:59:41 {'v1.0': 1} pods: 1 erreurs: 1
+17:59:43 {'v1.0': 4} pods: 2 erreurs: 0
+17:59:45 {'v1.0': 12, 'v2.0': 4} pods: 3 erreurs: 0
+17:59:48 {'v1.0': 5, 'v2.0': 7} pods: 2 erreurs: 0
+17:59:50 {'v1.0': 4, 'v2.0': 9} pods: 2 erreurs: 0
+17:59:52 {'v2.0': 13, 'v1.0': 6} pods: 2 erreurs: 0
+17:59:54 {'v1.0': 11, 'v2.0': 8} pods: 2 erreurs: 0
+17:59:56 {'v1.0': 11, 'v2.0': 7} pods: 2 erreurs: 0
+reponses par pod : {'fraude-api-7b597b698c-wrd77': 123, 'fraude-api-7b597b698c-l2szb': 70, 'fraude-api-5646748c6d-9wbv2': 48}
+pod "client" deleted from default namespace
+===== ETAPE 19 (terminal 2) =====
+deployment.apps/fraude-api image updated
+Waiting for deployment "fraude-api" rollout to finish: 1 out of 2 new replicas have been updated...
+error: timed out waiting for the condition
+NAME                          READY   STATUS    RESTARTS      AGE
+client                        1/1     Running   0             49s
+fraude-api-5646748c6d-9wbv2   1/1     Running   0             2m24s
+fraude-api-5646748c6d-ms6lb   1/1     Running   0             2m1s
+fraude-api-5d84bf5589-c79dd   0/1     Error     2 (24s ago)   41s
+  File "/usr/local/lib/python3.12/site-packages/joblib/numpy_pickle.py", line 741, in load
+    with open(filename, "rb") as f:
+         ^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'models/modele.pkl'
+deployment.apps/fraude-api rolled back
+deployment "fraude-api" successfully rolled out
+NAME                          READY   STATUS    RESTARTS      AGE
+client                        1/1     Running   0             50s
+fraude-api-5646748c6d-9wbv2   1/1     Running   0             2m25s
+fraude-api-5646748c6d-ms6lb   1/1     Running   0             2m2s
+fraude-api-5d84bf5589-c79dd   0/1     Error     2 (25s ago)   42s
+deployment.apps/fraude-api 
+REVISION  CHANGE-CAUSE
+1         <none>
+3         <none>
+4         <none>
+
+===== ETAPE 19 (client) =====
+18:00:59 {'v2.0': 8} pods: 1 erreurs: 0
+18:01:01 {'v2.0': 5} pods: 2 erreurs: 0
+18:01:03 {'v2.0': 16} pods: 2 erreurs: 0
+18:01:05 {'v2.0': 14} pods: 2 erreurs: 0
+18:01:07 {'v2.0': 11} pods: 2 erreurs: 0
+18:01:09 {'v2.0': 16} pods: 2 erreurs: 0
+18:01:11 {'v2.0': 1} pods: 1 erreurs: 1
+18:01:13 {'v2.0': 10} pods: 2 erreurs: 0
+18:01:16 {'v2.0': 17} pods: 2 erreurs: 0
+18:01:18 {'v2.0': 12} pods: 2 erreurs: 0
+18:01:20 {'v2.0': 14} pods: 2 erreurs: 0
+18:01:22 {'v2.0': 12} pods: 2 erreurs: 0
+18:01:24 {'v2.0': 10} pods: 2 erreurs: 0
+18:01:26 {'v2.0': 9} pods: 2 erreurs: 0
+18:01:28 {'v2.0': 15} pods: 2 erreurs: 0
+18:01:30 {'v2.0': 9} pods: 2 erreurs: 0
+18:01:32 {'v2.0': 12} pods: 2 erreurs: 0
+18:01:34 {'v2.0': 15} pods: 2 erreurs: 0
+18:01:36 {'v2.0': 10} pods: 2 erreurs: 0
+18:01:39 {'v2.0': 3} pods: 2 erreurs: 1
+18:01:41 {'v2.0': 14} pods: 2 erreurs: 0
+18:01:43 {'v2.0': 12} pods: 2 erreurs: 0
+18:01:46 {'v2.0': 15} pods: 2 erreurs: 0
+18:01:48 {'v2.0': 11} pods: 2 erreurs: 0
+18:01:50 {'v2.0': 10} pods: 2 erreurs: 0
+18:01:52 {'v2.0': 9} pods: 2 erreurs: 0
+18:01:54 {'v2.0': 9} pods: 2 erreurs: 0
+18:01:56 {'v2.0': 15} pods: 2 erreurs: 0
+18:01:58 {'v2.0': 15} pods: 2 erreurs: 0
+18:02:00 {'v2.0': 8} pods: 2 erreurs: 0
+18:02:03 {'v2.0': 16} pods: 2 erreurs: 0
+18:02:05 {'v2.0': 15} pods: 2 erreurs: 0
+18:02:07 {'v2.0': 11} pods: 2 erreurs: 0
+18:02:09 {'v2.0': 11} pods: 2 erreurs: 0
+18:02:11 {'v2.0': 12} pods: 2 erreurs: 0
+18:02:13 {'v2.0': 12} pods: 2 erreurs: 0
+18:02:15 {'v2.0': 8} pods: 2 erreurs: 0
+18:02:17 {'v2.0': 11} pods: 2 erreurs: 0
+18:02:19 {'v2.0': 18} pods: 2 erreurs: 0
+18:02:21 {'v2.0': 17} pods: 2 erreurs: 0
+18:02:24 {'v2.0': 14} pods: 2 erreurs: 0
+18:02:26 {'v2.0': 18} pods: 2 erreurs: 0
+18:02:28 {'v2.0': 12} pods: 2 erreurs: 0
+reponses par pod : {'fraude-api-5646748c6d-9wbv2': 241, 'fraude-api-5646748c6d-ms6lb': 271}
+pod "client" deleted from default namespace
+===== ETAPE 20 =====
+deployment.apps "fraude-api" deleted from default namespace
+service "fraude-api" deleted from default namespace
+Deleting cluster "tp-mlops" ...
+Deleted nodes: ["tp-mlops-control-plane"]

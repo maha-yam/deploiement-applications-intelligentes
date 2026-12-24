@@ -1,0 +1,27 @@
+===== ETAPE 1 : reference =====
+$ python src/reference.py
+reference F1 = 0.7407
+
+===== ETAPE 2 : FLAML, trois budgets =====
+$ python src/automl.py 10
+budget 10 s | modele lgbm | F1 0.8514
+config : {'n_estimators': 25, 'num_leaves': 4, 'min_child_samples': 7, 'learning_rate': np.float64(0.40106881032023267), 'log_max_bin': 10, 'colsample_bytree': np.float64(0.8591464191448509), 'reg_alpha': 0.0009765625, 'reg_lambda': np.float64(0.1458645420529982)}
+🏃 View run flaml-10s at: http://127.0.0.1:5000/#/experiments/4/runs/77a1a545f9914ecf8cac6536bafdf1d9
+🧪 View experiment at: http://127.0.0.1:5000/#/experiments/4
+$ python src/automl.py 60
+budget 60 s | modele xgboost | F1 0.8359
+config : {'n_estimators': 57, 'max_leaves': 6, 'min_child_weight': np.float64(2.053824126632482), 'learning_rate': np.float64(0.6115291712980646), 'subsample': 1.0, 'colsample_bylevel': np.float64(0.508550359279992), 'colsample_bytree': np.float64(0.7208090706891741), 'reg_alpha': np.float64(0.0017607866203119683), 'reg_lambda': np.float64(0.5158699674576049)}
+🏃 View run flaml-60s at: http://127.0.0.1:5000/#/experiments/4/runs/a98a6baa882b4c1a81274acaa3975b13
+🧪 View experiment at: http://127.0.0.1:5000/#/experiments/4
+$ python src/automl.py 120
+budget 120 s | modele lgbm | F1 0.8636
+config : {'n_estimators': 155, 'num_leaves': 4, 'min_child_samples': 4, 'learning_rate': np.float64(0.606270151008681), 'log_max_bin': 9, 'colsample_bytree': np.float64(0.7938312393717447), 'reg_alpha': np.float64(0.004795400427163912), 'reg_lambda': np.float64(1.470535772993826)}
+🏃 View run flaml-120s at: http://127.0.0.1:5000/#/experiments/4/runs/173000f316164ff593099c512a35c1df
+🧪 View experiment at: http://127.0.0.1:5000/#/experiments/4
+
+===== ETAPE 3 : trace de la recherche =====
+$ python - (enonce, etape 3)
+modeles essayes : ['lgbm', 'rf', 'xgboost', 'extra_tree', 'xgb_limitdepth', 'sgd', 'lrl1']
+meilleure config : {'n_estimators': 57, 'max_leaves': 6, 'min_child_weight': np.float64(2.053824126632482), 'learning_rate': np.float64(0.6115291712980646), 'subsample': 1.0, 'colsample_bylevel': np.float64(0.508550359279992), 'colsample_bytree': np.float64(0.7208090706891741), 'reg_alpha': np.float64(0.0017607866203119683), 'reg_lambda': np.float64(0.5158699674576049)}
+temps du meilleur essai : 0.1 s
+lignes de reports/flaml.log : 7

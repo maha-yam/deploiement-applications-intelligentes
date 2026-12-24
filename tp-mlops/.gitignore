@@ -1,0 +1,9 @@
+.venv
+.venv-1
+mlartifacts
+mlflow.db*
+__pycache__
+models/*.pkl
+tp10-api
+tp11-projet
+fraude-api/models

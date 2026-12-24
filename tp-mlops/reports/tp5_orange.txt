@@ -1,0 +1,22 @@
+erreurs de chargement : []
+fichier : C:/Users/Administrateur/tp-mlops/data/transactions.csv | 5000 lignes | cible () | variables (ContinuousVariable(name='montant', number_of_decimals=2), ContinuousVariable(name='anciennete', number_of_decimals=0), ContinuousVariable(name='freq_24h', number_of_decimals=0), DiscreteVariable(name='nuit', values=('0', '1')), DiscreteVariable(name='fraude', values=('0', '1')))
+echantillon : 75 % stratifie=True replicable=True
+
+ETAPE 5 : reglages par defaut (cible = 1, Test on test data)
+Model                    AUC      CA      F1    Prec  Recall
+Gradient Boosting      0.989   0.965   0.837   0.883   0.796
+Logistic Regression    0.979   0.952   0.781   0.811   0.754
+kNN                    0.825   0.904   0.478   0.625   0.387
+Tree                   0.845   0.950   0.756   0.857   0.676
+Random Forest          0.977   0.958   0.813   0.831   0.796
+
+ETAPE 6 : kNN normalise, foret de 100 arbres (cible = 1, Test on test data)
+Model                    AUC      CA      F1    Prec  Recall
+Gradient Boosting      0.989   0.965   0.837   0.883   0.796
+Logistic Regression    0.979   0.952   0.781   0.811   0.754
+kNN                    0.964   0.951   0.780   0.800   0.761
+Tree                   0.845   0.950   0.756   0.857   0.676
+Random Forest          0.984   0.963   0.833   0.858   0.810
+
+Matrice de confusion Gradient Boosting [[VN FP][FN VP]] : [[1093, 15], [29, 113]]
+modele : 314 Ko

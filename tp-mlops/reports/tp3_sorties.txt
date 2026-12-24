@@ -1,0 +1,103 @@
+===== ETAPE 1 =====
+$ python src/train_complet.py 200 8
+F1 = 0.8549
+🏃 View run rf-200-8 at: http://127.0.0.1:5000/#/experiments/3/runs/3938094c8a024830bfcb3b214a7f7c60
+🧪 View experiment at: http://127.0.0.1:5000/#/experiments/3
+$ python src/train_complet.py 300 12
+F1 = 0.8636
+🏃 View run rf-300-12 at: http://127.0.0.1:5000/#/experiments/3/runs/ea0bbb218e0340ca83ded88ab82fb0c9
+🧪 View experiment at: http://127.0.0.1:5000/#/experiments/3
+$ python src/train_complet.py 500 16
+F1 = 0.8669
+🏃 View run rf-500-16 at: http://127.0.0.1:5000/#/experiments/3/runs/5e2ac6a37bea4169a7ec5313a35e68a3
+🧪 View experiment at: http://127.0.0.1:5000/#/experiments/3
+
+===== ETAPE 3 : trois versions =====
+version 1 - F1 0.8669
+version 2 - F1 0.8636
+version 3 - F1 0.8549
+
+===== ETAPE 4 : alias =====
+staging ->  version 2
+production ->  version 1
+
+===== ETAPE 5 : retour arriere =====
+ MlflowException(
+    ...<2 lines>...
+    )
+mlflow.exceptions.MlflowException: Incompatible input types for column montant. Can not safely convert int64 to float64.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<stdin>", line 7, in <module>
+  File "C:\Users\Administrateur\tp-mlops\.venv\Lib\site-packages\mlflow\pyfunc\__init__.py", line 852, in predict
+    return self._predict(data, params)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Users\Administrateur\tp-mlops\.venv\Lib\site-packages\mlflow\pyfunc\__init__.py", line 891, in _predict
+    data, params = _validate_prediction_input(
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        data, params, self.input_schema, self.params_schema, self.loader_module
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Administrateur\tp-mlops\.venv\Lib\site-packages\mlflow\pyfunc\__init__.py", line 750, in _validate_prediction_input
+    raise MlflowException.invalid_parameter_value(
+        message, error_class="SCHEMA_ENFORCEMENT_FAILED"
+    )
+mlflow.exceptions.MlflowException: Failed to enforce schema of data '   montant  anciennete  freq_24h  nuit
+0     8500           3         9     1' with schema '['montant': double (required), 'anciennete': long (required), 'freq_24h': long (required), 'nuit': long (required)]'. Error: Incompatible input types for column montant. Can not safely convert int64 to float64.
+
+
+===== ETAPE 5 (corrigee : montant 8500.0, la signature exige un double) =====
+servi : [1]
+servi : [1]
+
+===== ETAPE 2 : contenu du modele =====
+source v1 : models:/m-093e2a5e26c34ef58ee18cbe3eae4fb9
+mlartifacts/3\models\m-093e2a5e26c34ef58ee18cbe3eae4fb9\artifacts
+MLmodel  conda.yaml  input_example.json  model.skops  python_env.yaml  requirements.txt  serving_input_example.json
+artifact_path: file:C:/Users/Administrateur/tp-mlops/mlartifacts/3/models/m-093e2a5e26c34ef58ee18cbe3eae4fb9/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.skops
+    predict_fn: predict
+    python_version: 3.14.8
+  sklearn:
+    code: null
+    pickled_model: model.skops
+    serialization_format: skops
+    sklearn_version: 1.9.1
+    skops_trusted_types:
+    - sklearn.tree._tree.Tree
+is_signature_from_type_hint: false
+mlflow_version: 3.18.0
+model_id: m-093e2a5e26c34ef58ee18cbe3eae4fb9
+model_size_bytes: 22208223
+model_uuid: m-093e2a5e26c34ef58ee18cbe3eae4fb9
+prompts: null
+run_id: 5e2ac6a37bea4169a7ec5313a35e68a3
+saved_input_example_info:
+  artifact_path: input_example.json
+  pandas_orient: split
+  serving_input_path: serving_input_example.json
+  type: dataframe
+signature:
+  inputs: '[{"type": "double", "name": "montant", "required": true}, {"type": "long",
+    "name": "anciennete", "required": true}, {"type": "long", "name": "freq_24h",
+    "required": true}, {"type": "long", "name": "nuit", "required": true}]'
+  outputs: '[{"type": "long", "required": true}]'
+  params: null
+type_hint_from_example: false
+utc_time_created: '2026-12-24 14:59:40.512002'
+
+
+===== ETAPE 6 : service HTTP =====
+(200, '{"predictions": [1]}')
+
+===== ETAPE 7 : requete invalide (sans freq_24h ni nuit) =====
+(400, '{"error_code": "INVALID_PARAMETER_VALUE", "message": "Failed to predict data \'   montant  anciennete\\n0   8500.0           3\'. \\nError: Failed to enforce schema of data \'   montant  anciennete\\n0   8500.0           3\' with schema \'[\'montant\': double (required), \'anciennete\': long (required), \'freq_24h\': long (required), \'nuit\': long (required)]\'. Error: Model is missing inputs [\'freq_24h\', \'nuit\'].", "sqlstate": "KAM01", "error_class": "SCHEMA_ENFORCEMENT_FAILED"}')

@@ -1,0 +1,50 @@
+=== Etape 2 : python src/h2o_automl.py ===
+projet AutoML : AutoML_1_20261105_142504
+                                               model_id      auc  logloss
+   StackedEnsemble_AllModels_1_AutoML_1_20261105_142504 0.986956 0.092770
+StackedEnsemble_BestOfFamily_1_AutoML_1_20261105_142504 0.986729 0.093171
+                         GBM_1_AutoML_1_20261105_142504 0.985608 0.098493
+            GBM_grid_1_AutoML_1_20261105_142504_model_1 0.985132 0.103889
+            GBM_grid_1_AutoML_1_20261105_142504_model_2 0.984455 0.104019
+                         GBM_5_AutoML_1_20261105_142504 0.982575 0.110330
+                         GBM_2_AutoML_1_20261105_142504 0.982414 0.110291
+                         GBM_3_AutoML_1_20261105_142504 0.981199 0.114474
+modele retenu : StackedEnsemble_AllModels_1_AutoML_1_20261105_142504 | F1 test = 0.8613
+Successfully registered model 'fraude-h2o'.
+Created version '1' of model 'fraude-h2o'.
+(note : "AutoML: XGBoost is not available; skipping it." -> XGBoost H2O non disponible sous Windows)
+
+=== Etape 4 : promotion ===
+version 1 promue   (fraude-h2o@production)
+
+=== Etape 5 : python src/client.py 8100 (3 series) ===
+reponse : 200 {'predictions': [{'predict': 1, 'p0': 6.510154972994009e-06, 'p1': 0.999993489845027}]}
+mediane 100.9 ms | p95 315.2 ms
+mediane  77.3 ms | p95 291.2 ms
+mediane  67.3 ms | p95  90.8 ms
+
+=== Etape 6 : python src/flaml_automl.py ===
+modele retenu : lgbm | F1 test = 0.8359
+Successfully registered model 'fraude-flaml'.
+Created version '1' of model 'fraude-flaml'.
+version 1 promue   (fraude-flaml@production)
+
+=== Etape 6 : python src/client.py 8101 (3 series) ===
+reponse : 200 {'predictions': [1]}
+mediane  9.8 ms | p95 32.4 ms
+mediane  9.1 ms | p95 23.5 ms
+mediane 13.4 ms | p95 34.3 ms
+
+=== Etape 7 : panne controlee ===
+H2O arrete -> port 8101 (FLAML) : reponse 200 {'predictions': [1]}, mediane 9.5 ms, p95 16.1 ms
+H2O relance -> port 8100 : code 400
+  H2OKeyNotFoundArgumentException:
+  Error: Object 'StackedEnsemble_AllModels_1_AutoML_1_20261105_142504' not found
+  in function: predict for argument: model
+mlflow models serve relance sur 8100 -> python src/client.py 8100 :
+reponse : 200 {'predictions': [{'predict': 1, 'p0': 6.510154972994009e-06, 'p1': 0.999993489845027}]}
+mediane 87.0 ms | p95 521.8 ms
+
+=== Tailles ===
+modele H2O (dossier MLflow mlartifacts/1/models/m-7bc6.../artifacts) : 5.16 Mo
+modele FLAML (models/model_flaml.pkl) : 43.1 Ko

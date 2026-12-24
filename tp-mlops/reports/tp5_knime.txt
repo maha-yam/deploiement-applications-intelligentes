@@ -1,0 +1,3 @@
+Regression logistique  VN=1094 FP=14 FN=46 VP=96 total=1250 | precision 0.873 rappel 0.676 F1 0.762
+Foret aleatoire        VN=1091 FP=17 FN=31 VP=111 total=1250 | precision 0.867 rappel 0.782 F1 0.822
+Gradient Boosting      VN=1098 FP=10 FN=31 VP=111 total=1250 | precision 0.917 rappel 0.782 F1 0.844

@@ -1,0 +1,7 @@
+20:57:47.755 | INFO    | Flow run 'dainty-pig' - Beginning flow run 'dainty-pig' for flow 'controle-explicabilite'
+20:57:47.789 | INFO    | Flow run 'dainty-pig' - View at http://127.0.0.1:4200/runs/flow-run/6cec0e5c-05d0-48bc-a46f-e81e95bdf096
+20:57:52.099 | INFO    | Task run 'expliquer-10c' - Finished in state Completed()
+20:57:52.120 | INFO    | Task run 'controler-a16' - importances : montant 0.586, freq_24h 0.283, anciennete 0.264, nuit 0.194
+20:57:52.124 | INFO    | Task run 'controler-a16' - explications plausibles : montant en tete (44%)
+20:57:52.135 | INFO    | Task run 'controler-a16' - Finished in state Completed()
+20:57:52.513 | INFO    | Flow run 'dainty-pig' - Finished in state Completed()

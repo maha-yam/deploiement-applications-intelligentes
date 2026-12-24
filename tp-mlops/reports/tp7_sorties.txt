@@ -1,0 +1,29 @@
+deploiement b2386f80-40c6-4927-937c-7f4431ec9d18 | cron ['0 6 * * 1'] | statut READY
+===== ETAPE 7 : flux 1, clic sur le bouton =====
+Debug : 24/12/2026 15:32:11noeud: Réponse de Prefect msg.payload : string[49] "Exécution unbiased-puffin créée, état : Scheduled"
+        24/12/2026 15:32:12noeud: Alerte fraude msg.payload : string[39] "Transaction suspecte : 8500 MAD la nuit"
+execution unbiased-puffin : RUNNING
+===== ETAPE 8 : flux 2, service en marche =====
+Debug : 24/12/2026 15:33:32noeud: Alerte fraude msg.payload : string[39] "Transaction suspecte : 8500 MAD la nuit"
+--- service du modele arrete ---
+Debug : 24/12/2026 15:34:12noeud: Alerte service msg.payload : string[114] "2026-12-24T15:34:12.031Z ALERTE service du modele indisponible : RequestError: c..."
+        24/12/2026 15:34:22noeud: Alerte service msg.payload : string[114] "2026-12-24T15:34:22.044Z ALERTE service du modele indisponible : RequestError: c..."
+2026-12-24T15:33:52.039Z ALERTE service du modele indisponible : RequestError: connect ECONNREFUSED 127.0.0.1:8101
+2026-12-24T15:34:02.029Z ALERTE service du modele indisponible : RequestError: connect ECONNREFUSED 127.0.0.1:8101
+2026-12-24T15:34:12.031Z ALERTE service du modele indisponible : RequestError: connect ECONNREFUSED 127.0.0.1:8101
+2026-12-24T15:34:22.044Z ALERTE service du modele indisponible : RequestError: connect ECONNREFUSED 127.0.0.1:8101
+===== Interface Prefect =====
+prefect_executions
+prefect_planification
+  unbiased-puffin        COMPLETED  2026-12-24T15:32:46.328347Z
+  intrepid-serval        FAILED     2026-12-24T15:23:08.444099Z
+  sapphire-millipede     COMPLETED  2026-12-24T15:23:07.489252Z
+  opal-fossa             COMPLETED  2026-12-24T15:23:04.527616Z
+  gentle-cobra           FAILED     2026-11-05T20:58:05.761902Z
+  dainty-pig             COMPLETED  2026-11-05T20:57:47.625371Z
+  stoic-dalmatian        FAILED     2026-11-05T20:55:19.347548Z
+  cocky-hog              COMPLETED  2026-11-05T20:54:47.502011Z
+  imperial-dormouse      FAILED     2026-11-05T17:36:13.797782Z
+  bright-aardwolf        COMPLETED  2026-11-05T17:35:30.860505Z
+  rich-collie            COMPLETED  2026-11-05T13:45:50.540019Z
+  petite-elephant        COMPLETED  2026-11-05T13:45:14.467566Z

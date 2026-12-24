@@ -1,0 +1,34 @@
+﻿python : 13:44:11.111 | INFO    | Flow run 'smiling-kangaroo' - Beginning flow run 'smiling-kangaroo' for flow 
+'reentrainement-fraude'
+Au caractère Ligne:7 : 1
++ python flow_mlops.py *> reports\tp7_etape3_relance.log
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (13:44:11.111 | ...inement-fraude':String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+13:44:11.124 | INFO    | Flow run 'smiling-kangaroo' - View at 
+http://127.0.0.1:4200/runs/flow-run/c317aedd-c436-443d-b98b-22bf34b40891
+13:44:20.701 | INFO    | Task run 'rejouer_pipeline-f96' - 'data\transactions.csv.dvc' didn't change, skipping
+Stage 'preparer' didn't change, skipping
+Stage 'entrainer' is cached - skipping run, checking out outputs
+Updating lock file 'dvc.lock'
+
+Stage 'evaluer' is cached - skipping run, checking out outputs
+Updating lock file 'dvc.lock'
+
+To track the changes with git, run:
+
+        git add dvc.lock
+
+To enable auto staging, run:
+
+        dvc config core.autostage true
+Use `dvc push` to send your updates to remote storage.
+
+13:44:20.706 | INFO    | Task run 'rejouer_pipeline-f96' - Finished in state Completed()
+13:44:20.715 | INFO    | Task run 'lire_metriques-22c' - Finished in state Completed()
+13:44:20.723 | INFO    | Task run 'valider-d14' - F1 0.8636 >= 0.82 : modele accepte
+13:44:20.726 | INFO    | Task run 'valider-d14' - Finished in state Completed()
+13:44:20.733 | INFO    | Task run 'notifier-24e' - NOTIFICATION equipe : nouveau modele F1=0.8636
+13:44:20.737 | INFO    | Task run 'notifier-24e' - Finished in state Completed()
+13:44:21.389 | INFO    | Flow run 'smiling-kangaroo' - Finished in state Completed()
