@@ -1,0 +1,12 @@
+.env
+*.key
+*.pem
+certs/
+.venv/
+node_modules/
+__pycache__/
+.pytest_cache/
+*.sqlite3
+mlflow.db*
+mlartifacts/
+~$*
