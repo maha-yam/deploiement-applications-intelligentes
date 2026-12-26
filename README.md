@@ -11,6 +11,4 @@ Fil conducteur : un modèle de détection de fraude, de l'entraînement jusqu'à
 | `tp10-api/` | TP 10 : API REST FastAPI sécurisée, attaques et tests |
 | `tp11-projet/` | TP 11 : sites Flask et Django, application React Native |
 
-## Ce qui n'est pas dans le dépôt
-- Les clés (`.env`) et les certificats : à créer en suivant l'énoncé du TP 10.
-- La base MLflow et les environnements Python : à recréer en relançant les scripts.
+
